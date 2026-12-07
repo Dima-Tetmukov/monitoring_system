@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Просмотр сеанса #{{session.id}}{% endblock %}
+{% block header %}Просмотр сеанса #{{session.id}}{% endblock %}
+{% block subheader %}{{session.model.name}} {{session.model.version}} · визуальное сравнение{% endblock %}
+{% block content %}
+<div class="card panel">
+  <div class="section-head">
+    <div>
+      <span class="badge {{session.status}}">{{status_label(session.status)}}</span> ·
+      {{session.resolution}} ·
+      {{'%.1f'|format(session.source_fps)}} FPS
+    </div>
+    <a class="button secondary" href="/sessions/{{session.id}}">← Вернуться к результатам</a>
+  </div>
+
+  <div style="margin: 20px 0; padding: 15px; background: #f9f9f9; border-radius: 4px;">
+    <p><strong>Исходный файл (вход модели):</strong> {{session.source_name}}</p>
+    {% if session.reference_name %}
+    <p><strong>Эталонный файл (идеал):</strong> {{session.reference_name}}</p>
+    {% endif %}
+    {% if session.processed_name %}
+    <p><strong>Обработанный файл (результат модели):</strong> {{session.processed_name}}</p>
+    {% endif %}
+    <p><strong>Обработано кадров:</strong> {{session.processed_frames}} / {{session.total_frames}}</p>
+  </div>
+
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 30px 0;">
+    {% if reference_exists %}
+    <div>
+      <h3>Эталонный ролик (идеал)</h3>
+      <video controls style="width: 100%; aspect-ratio: 16 / 9; border: 2px solid #ddd; border-radius: 4px; background: #000;">
+        <source src="/files/{{session.reference_name}}" type="video/mp4">
+        Ваш браузер не поддерживает видео.
+      </video>
+      <p style="color: #333; font-size: 15px; margin-top: 8px;">К этому ролику стремится модель.</p>
+    </div>
+    {% else %}
+    <div>
+      <h3>Эталонный ролик</h3>
+      <p style="color: #999; font-style: italic;">Эталонный файл не загружен или недоступен.</p>
+    </div>
+    {% endif %}
+
+    {% if processed_exists %}
+    <div>
+      <h3>Обработанный ролик (результат)</h3>
+      <video controls style="width: 100%; aspect-ratio: 16 / 9; border: 2px solid #ddd; border-radius: 4px; background: #000;">
+        <source src="/files/{{session.processed_name}}" type="video/mp4">
+        Ваш браузер не поддерживает видео.
+      </video>
+      <p style="color: #333; font-size: 15px; margin-top: 8px;">То, что выдала модель. PSNR/SSIM меряют близость к эталону.</p>
+    </div>
+    {% else %}
+    <div>
+      <h3>Обработанный ролик</h3>
+      <p style="color: #999; font-style: italic;">Обработанный файл недоступен.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

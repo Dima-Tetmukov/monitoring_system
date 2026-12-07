@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}События{% endblock %}
+{% block header %}Журнал событий{% endblock %}
+{% block subheader %}Ошибки, предупреждения и превышения порогов{% endblock %}
+{% block content %}<section class="card panel"><table><thead><tr><th>Время</th><th>Уровень</th><th>Сеанс</th><th>Тип</th><th>Сообщение</th><th>Значение / порог</th></tr></thead><tbody>{% for e in events %}<tr><td>{{e.created_at.strftime('%d.%m.%Y %H:%M:%S')}}</td><td><span class="badge {{e.level}}">{{level_label(e.level)}}</span></td><td>{% if e.session_id %}<a href="/sessions/{{e.session_id}}">#{{e.session_id}}</a>{% else %}—{% endif %}</td><td>{{event_kind_label(e.kind)}}</td><td>{{e.message}}</td><td>{% if e.value is not none %}{{'%.2f'|format(e.value)}}{% else %}—{% endif %}{% if e.threshold is not none %} / {{'%.2f'|format(e.threshold)}}{% endif %}</td></tr>{% else %}<tr><td colspan="6">Событий пока нет.</td></tr>{% endfor %}</tbody></table></section>{% endblock %}

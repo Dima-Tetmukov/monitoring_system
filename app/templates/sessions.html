@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Сеансы{% endblock %}
+{% block header %}Сеансы мониторинга{% endblock %}
+{% block subheader %}Запуск обработки видео и история измерений{% endblock %}
+{% block content %}
+<div class="grid two top-align">
+  <section class="card panel">
+    <h2>Новый сеанс</h2>
+    <form action="/sessions/start" method="post" enctype="multipart/form-data" class="form-stack">
+      <label>Интеллектуальная модель<select name="model_id" required>{% for m in models %}<option value="{{m.id}}">{{m.name}} {{m.version}} ({{m.framework}})</option>{% endfor %}</select></label>
+      <label>Видеофайл<input type="file" name="video" accept="video/*,.avi,.mp4,.mov,.mkv" required></label>
+      <label>Эталонный видеофайл (необязательно)<input type="file" name="reference" accept="video/*,.avi,.mp4,.mov,.mkv"></label>
+      <button class="button" type="submit">Запустить мониторинг</button>
+    </form>
+    <p class="hint">Для контрольного запуска можно использовать файл <code>sample/gameplay_stream.avi</code> из комплекта системы. Если загружен эталонный файл, PSNR и SSIM рассчитываются относительно него; иначе — относительно исходного кадра.</p>
+  </section>
+  <section class="card panel"><h2>Что собирается</h2><div class="mini-grid"><span>FPS</span><span>Время кадра</span><span>Задержка</span><span>PSNR</span><span>SSIM</span><span>CPU</span><span>GPU</span><span>RAM</span><span>VRAM</span></div></section>
+</div>
+<section class="card panel"><h2>История сеансов</h2>
+<table><thead><tr><th>ID</th><th>Дата</th><th>Модель</th><th>Источник</th><th>Эталон</th><th>Разрешение</th><th>Кадры</th><th>Пропуски</th><th>Статус</th></tr></thead><tbody>
+{% for s in sessions %}<tr><td><a href="/sessions/{{s.id}}">#{{s.id}}</a></td><td>{{s.started_at.strftime('%d.%m.%Y %H:%M')}}</td><td>{{s.model.name}} {{s.model.version}}</td><td>{{s.source_name}}</td><td>{{s.reference_name or '—'}}</td><td>{{s.resolution}}</td><td>{{s.processed_frames}} / {{s.total_frames}}</td><td>{{s.dropped_frames}}</td><td><span class="badge {{s.status}}">{{status_label(s.status)}}</span></td></tr>{% else %}<tr><td colspan="9">Сеансов пока нет.</td></tr>{% endfor %}
+</tbody></table></section>
+{% endblock %}

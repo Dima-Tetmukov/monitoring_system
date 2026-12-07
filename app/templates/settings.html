@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Пороговые значения{% endblock %}
+{% block header %}Пороговые значения{% endblock %}
+{% block subheader %}Настройка условий формирования событий мониторинга{% endblock %}
+{% block content %}<section class="card panel narrow"><form action="/settings" method="post" class="form-stack">
+<label>Минимальная доля FPS от исходного потока<input type="number" step="0.01" min="0.1" max="1.5" name="min_fps_ratio" value="{{thresholds.min_fps_ratio}}"></label>
+<label>Максимальная задержка, мс<input type="number" step="1" name="max_latency_ms" value="{{thresholds.max_latency_ms}}"></label>
+<label>Максимальная загрузка CPU, %<input type="number" step="1" name="max_cpu_percent" value="{{thresholds.max_cpu_percent}}"></label>
+<label>Максимальная загрузка GPU, %<input type="number" step="1" name="max_gpu_percent" value="{{thresholds.max_gpu_percent}}"></label>
+<label>Максимальное использование RAM, МБ<input type="number" step="1" name="max_ram_mb" value="{{thresholds.max_ram_mb}}"></label>
+<label>Максимальное использование VRAM, МБ<input type="number" step="1" name="max_vram_mb" value="{{thresholds.max_vram_mb}}"></label>
+<button class="button">Сохранить настройки</button></form></section>{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Модели{% endblock %}
+{% block header %}Интеллектуальные модели{% endblock %}
+{% block subheader %}Регистрация моделей и версий, доступных для мониторинга{% endblock %}
+{% block content %}
+<div class="grid two top-align"><section class="card panel"><h2>Добавить модель</h2><form action="/models" method="post" class="form-stack">
+<label>Название<input name="name" required placeholder="Например, VideoSR"></label><label>Версия<input name="version" value="1.0" required></label><label>Среда<select name="framework"><option>PyTorch</option><option>OpenCV</option><option value="Internal">Встроенный</option></select></label>
+<label>Режим обработки<select name="adapter"><option value="torch_processing">Нейросетевая обработка</option><option value="cv_enhance">Обработка OpenCV</option><option value="identity">Без изменения кадра</option></select></label><label>Описание<textarea name="description" rows="3"></textarea></label><button class="button">Сохранить</button></form></section>
+<section class="card panel"><h2>Подключение моделей</h2><p>Модель регистрируется как отдельный контролируемый компонент. Для каждой модели указываются название, версия, среда выполнения и режим обработки. После регистрации модель становится доступна при создании нового сеанса мониторинга.</p></section></div>
+<section class="card panel"><h2>Зарегистрированные модели</h2><table><thead><tr><th>ID</th><th>Название</th><th>Версия</th><th>Среда</th><th>Режим обработки</th><th>Статус</th><th></th></tr></thead><tbody>{% for m in models %}<tr><td>{{m.id}}</td><td><b>{{m.name}}</b><div class="muted">{{m.description}}</div></td><td>{{m.version}}</td><td>{{framework_label(m.framework)}}</td><td>{{adapter_label(m.adapter)}}</td><td>{{'активна' if m.active else 'отключена'}}</td><td><form method="post" action="/models/{{m.id}}/toggle"><button class="link-button">{{'Отключить' if m.active else 'Включить'}}</button></form></td></tr>{% endfor %}</tbody></table></section>
+{% endblock %}

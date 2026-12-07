@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Мониторинг моделей{% endblock %}</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand">СИСТЕМА МОНИТОРИНГА</div>
+    <div class="brand-sub">игрового видеопотока</div>
+    <nav>
+      <a href="/" class="nav-link">Панель мониторинга</a>
+      <a href="/sessions" class="nav-link">Сеансы</a>
+      <a href="/models" class="nav-link">Модели</a>
+      <a href="/events" class="nav-link">События</a>
+      <a href="/settings" class="nav-link">Пороговые значения</a>
+    </nav>
+    <div class="sidebar-foot">Качество · Производительность<br>История · События</div>
+  </aside>
+  <main class="content">
+    <header class="topbar">
+      <div>
+        <h1>{% block header %}Система мониторинга{% endblock %}</h1>
+        <p>{% block subheader %}Качество и производительность интеллектуальных моделей{% endblock %}</p>
+      </div>
+      <div class="status-chip"><span class="dot"></span> система доступна</div>
+    </header>
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% block scripts %}{% endblock %}
+</body>
+</html>

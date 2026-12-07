@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Панель мониторинга{% endblock %}
+{% block header %}Панель мониторинга{% endblock %}
+{% block subheader %}Сводные показатели последнего сеанса{% endblock %}
+{% block content %}
+{% if latest %}
+<div class="section-head">
+  <div><strong>Сеанс #{{ latest.id }}</strong> · {{ latest.model.name }} {{ latest.model.version }} · {{ latest.source_name }}</div>
+  <a class="button secondary" href="/sessions/{{ latest.id }}">Открыть сеанс</a>
+</div>
+<div class="cards six">
+  <div class="card metric-card"><span>FPS обработки</span><b>{{ summary.avg_fps if summary.avg_fps is not none else '—' }}</b><small>кадр/с</small></div>
+  <div class="card metric-card"><span>Задержка</span><b>{{ summary.avg_latency_ms if summary.avg_latency_ms is not none else '—' }}</b><small>мс</small></div>
+  <div class="card metric-card"><span>PSNR</span><b>{{ summary.avg_psnr if summary.avg_psnr is not none else '—' }}</b><small>дБ</small></div>
+  <div class="card metric-card"><span>SSIM</span><b>{{ summary.avg_ssim if summary.avg_ssim is not none else '—' }}</b><small>0–1</small></div>
+  <div class="card metric-card"><span>CPU</span><b>{{ summary.avg_cpu if summary.avg_cpu is not none else '—' }}</b><small>%</small></div>
+  <div class="card metric-card"><span>GPU</span><b>{{ summary.avg_gpu if summary.avg_gpu is not none else '—' }}</b><small>%</small></div>
+</div>
+<div class="grid two">
+  <section class="card panel"><h2>Производительность</h2><canvas id="perfChart"></canvas></section>
+  <section class="card panel"><h2>Качество видеопотока</h2><canvas id="qualityChart"></canvas></section>
+</div>
+{% else %}
+<div class="empty card"><h2>Данных пока нет</h2><p>Создайте первый сеанс мониторинга.</p><a class="button" href="/sessions">Новый сеанс</a></div>
+{% endif %}
+<div class="grid two lower">
+  <section class="card panel"><h2>Последние сеансы</h2>
+    <table><thead><tr><th>ID</th><th>Модель</th><th>Источник</th><th>Статус</th></tr></thead><tbody>
+    {% for s in sessions %}<tr><td><a href="/sessions/{{ s.id }}">#{{ s.id }}</a></td><td>{{ s.model.name }}</td><td>{{ s.source_name }}</td><td><span class="badge {{ s.status }}">{{ status_label(s.status) }}</span></td></tr>{% endfor %}
+    </tbody></table>
+  </section>
+  <section class="card panel"><h2>Последние события</h2>
+    <div class="event-list">{% for e in events %}<div class="event {{ e.level }}"><span>{{ e.created_at.strftime('%d.%m %H:%M') if e.created_at else '—' }}</span><b>{{ event_kind_label(e.kind) }}</b><p>{{ e.message }}</p></div>{% else %}<p class="muted">Событий нет.</p>{% endfor %}</div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}{% if latest %}<script>window.SESSION_ID={{ latest.id }};</script><script src="/static/dashboard.js"></script>{% endif %}{% endblock %}

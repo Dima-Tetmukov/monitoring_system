@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Сеанс #{{session.id}}{% endblock %}
+{% block header %}Сеанс #{{session.id}}{% endblock %}
+{% block subheader %}{{session.model.name}} {{session.model.version}} · {{session.source_name}}{% endblock %}
+{% block content %}
+<div class="section-head">
+  <div>
+    <span id="sessionStatus" class="badge {{session.status}}">{{status_label(session.status)}}</span> · 
+    {{session.resolution}} · 
+    источник {{'%.1f'|format(session.source_fps)}} FPS
+    {% if session.reference_name %}
+    · эталон: {{session.reference_name}}
+    {% endif %}
+  </div>
+  <div>
+    {% if session.status == "completed" %}
+    <a class="button secondary" href="/sessions/{{session.id}}/preview">📹 Просмотреть видео</a>
+    {% endif %}
+    <a class="button secondary" href="/api/sessions/{{session.id}}/export.csv">Экспорт CSV</a>
+  </div>
+</div>
+<div class="cards six">
+<div class="card metric-card"><span>Обработано</span><b id="processedFrames">{{session.processed_frames}}</b><small>кадров</small></div>
+<div class="card metric-card"><span>Пропущено</span><b>{{session.dropped_frames}}</b><small>кадров</small></div>
+<div class="card metric-card"><span>Средний FPS</span><b>{{summary.avg_fps or '—'}}</b><small>кадр/с</small></div>
+<div class="card metric-card"><span>Средняя задержка</span><b>{{summary.avg_latency_ms or '—'}}</b><small>мс</small></div>
+<div class="card metric-card"><span>PSNR</span><b>{{summary.avg_psnr or '—'}}</b><small>дБ</small></div>
+<div class="card metric-card"><span>SSIM</span><b>{{summary.avg_ssim or '—'}}</b><small>0–1</small></div>
+</div>
+<div class="grid two"><section class="card panel"><h2>FPS и задержка</h2><canvas id="perfChart"></canvas></section><section class="card panel"><h2>PSNR и SSIM</h2><canvas id="qualityChart"></canvas></section></div>
+<div class="grid two lower"><section class="card panel"><h2>CPU / GPU</h2><canvas id="resourceChart"></canvas></section><section class="card panel"><h2>События сеанса</h2><div class="event-list">{% for e in events %}<div class="event {{e.level}}"><span>{{e.created_at.strftime('%H:%M:%S')}}</span><b>{{event_kind_label(e.kind)}}</b><p>{{e.message}}</p></div>{% else %}<p class="muted">Событий нет.</p>{% endfor %}</div></section></div>
+{% if session.note %}<div class="notice error">{{session.note}}</div>{% endif %}
+{% endblock %}
+{% block scripts %}<script>window.SESSION_ID={{session.id}}; window.AUTO_REFRESH={{ 'true' if session.status in ['queued','running'] else 'false' }};</script><script src="/static/session.js"></script>{% endblock %}
